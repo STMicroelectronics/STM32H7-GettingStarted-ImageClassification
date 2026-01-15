@@ -1,12 +1,12 @@
 /**
  ******************************************************************************
  * @file    app_display.c
- * @author  MDG Application Team
+ * @author  MCD Application Team
  * @brief   Library to manage LCD display through DMA2D
  ******************************************************************************
  * @attention
  *
- * Copyright (c) 2023 STMicroelectronics.
+ * Copyright (c) 2019 STMicroelectronics.
  * All rights reserved.
  *
  * This software is licensed under terms that can be found in the LICENSE file
@@ -17,6 +17,7 @@
  */
 
 /* Includes ------------------------------------------------------------------*/
+#include "main.h"
 #include "app_display.h"
 #include "app_utility.h"
 #include "stlogo.h"
@@ -122,7 +123,7 @@ void Display_WelcomeScreen(AppConfig_TypeDef *App_Config_Ptr)
 #endif
   
   HAL_Delay(4000);
-  
+
   UTIL_LCD_Clear(UTIL_LCD_COLOR_BLACK);
 }
 
@@ -157,15 +158,15 @@ void Display_CameraPreview(AppConfig_TypeDef *App_Config_Ptr)
 void Display_NetworkOutput(AppConfig_TypeDef *App_Config_Ptr)
 {
   char msg[70];
-  
-  sprintf(msg, "%s %.0f%%", App_Config_Ptr->nn_output_labels[App_Config_Ptr->ranking[0]], *((float*)(App_Config_Ptr->nn_output_buffer)+0) * 100);
+
+  sprintf(msg, "%s %.0f%%", App_Config_Ptr->nn_top1_output_class_name, App_Config_Ptr->nn_top1_output_class_proba);
   UTIL_LCD_DisplayStringAt(0, LINE(2), (uint8_t *)msg, CENTER_MODE);
-  
+
   sprintf(msg, "Inference: %ldms", App_Config_Ptr->Tinf_stop - App_Config_Ptr->Tinf_start);
   UTIL_LCD_DisplayStringAt(0, LINE(18), (uint8_t *)msg, CENTER_MODE);
-  
+
   Display_Refresh(App_Config_Ptr, true);
-  
+
   BSP_LED_Toggle(LED_YELLOW);
 }
 

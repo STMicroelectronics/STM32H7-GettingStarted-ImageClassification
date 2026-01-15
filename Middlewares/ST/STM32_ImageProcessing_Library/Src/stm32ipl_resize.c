@@ -394,6 +394,7 @@ stm32ipl_err_t STM32Ipl_Downscale_bilinear(const image_t *src, image_t *dst)
 			pixelSize = 3;
 			break;
 		default:
+			pixelSize = 3;
 			break;
 	}
   srcStride = pixelSize * src->w;

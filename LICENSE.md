@@ -16,7 +16,7 @@
 | BSP Components otm8009a         | [BSD-3-Clause](./Drivers/BSP/Components/otm8009a/LICENSE.md)         | STMicroelectronics |
 | BSP Components ov5640           | [BSD-3-Clause](./Drivers/BSP/Components/ov5640/LICENSE.md)         | STMicroelectronics |
 | BSP Components ov9655           | [BSD-3-Clause](./Drivers/BSP/Components/ov9655/LICENSE.md)         | STMicroelectronics |
-| STM32_AI_Runtime                | [SLA0044](./Middlewares/ST/STM32_AI_Runtime/LICENSE.md)              | STMicroelectronics |
+| stedgeai-lib                | [SLA0044](./Middlewares/ST/stedgeai-lib/LICENSE.md)              | STMicroelectronics |
 | STM32_ImageProcessing_Library   | [SLA0044](./Middlewares/ST/STM32_ImageProcessing_Library/LICENSE.md)              | STMicroelectronics |
 | STM32_USB_Device                | [SLA0044](./Middlewares/ST/STM32_USB_Device/LICENSE.md)              | STMicroelectronics |
 | STM32_USB_Display               | [SLA0044](./Middlewares/ST/STM32_USB_Display/LICENSE.md)              | STMicroelectronics |

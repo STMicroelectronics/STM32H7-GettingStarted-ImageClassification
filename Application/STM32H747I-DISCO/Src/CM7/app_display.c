@@ -36,7 +36,7 @@ static void Display_Refresh(AppConfig_TypeDef* );
  * @param App_Config_Ptr pointer to application context
  * @retval None
  */
- void Display_Init(AppConfig_TypeDef *App_Config_Ptr)  
+ void Display_Init(AppConfig_TypeDef *App_Config_Ptr)
 {
   MX_LTDC_LayerConfig_t config;
 
@@ -54,18 +54,18 @@ static void Display_Refresh(AppConfig_TypeDef* );
   config.Y1          = LCD_DEFAULT_HEIGHT;
   config.PixelFormat = LTDC_PIXEL_FORMAT_ARGB8888;
   config.Address     = (uint32_t)App_Config_Ptr->lcd_frame_read_buff;/*lcd_frame_read_buff buffer used as lcd frame buffer*/
-  BSP_LCD_ConfigLayer(0, 0, &config);//overwrite config 
-  
+  BSP_LCD_ConfigLayer(0, 0, &config);//overwrite config
+
   UTIL_LCD_SetFuncDriver(&LCD_Driver);
   UTIL_LCD_SetLayer(0);
-  
+
   UTIL_LCD_SetBackColor(UTIL_LCD_COLOR_BLACK);
   UTIL_LCD_SetTextColor(UTIL_LCD_COLOR_WHITE);
   UTIL_LCD_SetFont(&Font24);
-  
+
   /*Use lcd_frame_write_buff buffer for display composition*/
   hlcd_ltdc.LayerCfg[Lcd_Ctx[0].ActiveLayer].FBStartAdress = (uint32_t) App_Config_Ptr->lcd_frame_write_buff;
-  
+
   /*LCD sync: set LTDCreload type to vertical blanking*/
   HAL_LTDC_Reload(&hlcd_ltdc, LTDC_RELOAD_VERTICAL_BLANKING);
 }
@@ -81,11 +81,11 @@ static void Display_Refresh(AppConfig_TypeDef* );
 void Display_WelcomeScreen(AppConfig_TypeDef *App_Config_Ptr)
 {
   UTIL_LCD_Clear(UTIL_LCD_COLOR_BLACK);
-  
+
   /* Draw logos.*/
   BSP_LCD_DrawBitmap(0, 50, 77, (uint8_t *)stlogo);
   BSP_LCD_DrawBitmap(0, 620, 85, (uint8_t *)stm32h7logo);
-  
+
   /*Display welcome message*/
   UTIL_LCD_DisplayStringAt(0, LINE(5), (uint8_t *)"IMAGE CLASSIFICATION", CENTER_MODE);
   UTIL_LCD_DisplayStringAt(0, LINE(6), (uint8_t *)" GETTING STARTED", CENTER_MODE);
@@ -94,11 +94,11 @@ void Display_WelcomeScreen(AppConfig_TypeDef *App_Config_Ptr)
   UTIL_LCD_DisplayStringAt(0, LINE(14), (uint8_t *)WELCOME_MSG_2, CENTER_MODE);
   UTIL_LCD_DisplayStringAt(0, LINE(15), (uint8_t *)WELCOME_MSG_3, CENTER_MODE);
   UTIL_LCD_DisplayStringAt(0, LINE(16), (uint8_t *)WELCOME_MSG_4, CENTER_MODE);
-  
+
   Display_Refresh(App_Config_Ptr);
-  
+
   HAL_Delay(4000);
-  
+
   UTIL_LCD_Clear(UTIL_LCD_COLOR_BLACK);
 }
 
@@ -116,17 +116,17 @@ void Display_CameraPreview(AppConfig_TypeDef *App_Config_Ptr)
 #endif
 
   /*Coherency purpose: invalidate the camera_capture_buffer area in L1 D-Cache before CPU reading*/
-  Utility_DCache_Coherency_Maintenance((void*)camera_capture_buffer, 
+  Utility_DCache_Coherency_Maintenance((void*)camera_capture_buffer,
                                      CAM_FRAME_BUFFER_SIZE, INVALIDATE);
-  
+
   /*Clear LCD display*/
   UTIL_LCD_Clear(UTIL_LCD_COLOR_BLACK);
-  
+
   /* Copy and upscale from camera frame buffer to LCD write buffer */
   Display_CameraCaptureBuffer(App_Config_Ptr, (uint16_t *) camera_capture_buffer);
 }
 
-     
+
 /**
 * @brief Display Neural Network output classification results as well as other performances informations
 *
@@ -135,18 +135,18 @@ void Display_CameraPreview(AppConfig_TypeDef *App_Config_Ptr)
 void Display_NetworkOutput(AppConfig_TypeDef *App_Config_Ptr)
 {
   char msg[70];
-  
-  sprintf(msg, "%s %.0f%%", App_Config_Ptr->nn_output_labels[App_Config_Ptr->ranking[0]], *((float*)(App_Config_Ptr->nn_output_buffer)+0) * 100);
+
+  sprintf(msg, "%s %.0f%%", App_Config_Ptr->nn_top1_output_class_name, App_Config_Ptr->nn_top1_output_class_proba);
   UTIL_LCD_DisplayStringAt(0, LINE(2), (uint8_t *)msg, CENTER_MODE);
-  
+
   sprintf(msg, "Inference: %ldms", App_Config_Ptr->Tinf_stop - App_Config_Ptr->Tinf_start);
   UTIL_LCD_DisplayStringAt(0, LINE(16), (uint8_t *)msg, CENTER_MODE);
-  
+
   sprintf(msg, "Fps: %.1f", 1000.0F / (float)(App_Config_Ptr->Tfps_stop - App_Config_Ptr->Tfps_start));
   UTIL_LCD_DisplayStringAt(0, LINE(18), (uint8_t *)msg, CENTER_MODE);
-  
+
   Display_Refresh(App_Config_Ptr);
-  
+
   BSP_LED_Toggle(LED_BLUE);
 }
 
@@ -217,14 +217,14 @@ static void Display_CameraCaptureBuffer(AppConfig_TypeDef *App_Config_Ptr, uint1
  */
 static void Display_Refresh(AppConfig_TypeDef *App_Config_Ptr)
 {
-  /*LCD sync: wait for next VSYNC event before refreshing, i.e. before updating the content of the buffer that will be read by the LTDC for display. 
+  /*LCD sync: wait for next VSYNC event before refreshing, i.e. before updating the content of the buffer that will be read by the LTDC for display.
   The refresh occurs during the blanking period => this sync mecanism should enable to avoid tearing effect*/
   App_Config_Ptr->lcd_sync =0;
   while(App_Config_Ptr->lcd_sync==0);
-  
+
   /*Coherency purpose: clean the lcd_frame_write_buff area in L1 D-Cache before DMA2D reading*/
   Utility_DCache_Coherency_Maintenance((void *)App_Config_Ptr->lcd_frame_write_buff, LCD_FRAME_BUFFER_SIZE, CLEAN);
-  
+
   Utility_Dma2d_Memcpy((uint32_t *)(App_Config_Ptr->lcd_frame_write_buff), (uint32_t *)(App_Config_Ptr->lcd_frame_read_buff), 0, 0, LCD_RES_WIDTH,
                      LCD_RES_HEIGHT, LCD_RES_WIDTH, DMA2D_INPUT_ARGB8888, DMA2D_OUTPUT_ARGB8888, 0, 0);
 }
@@ -232,7 +232,7 @@ static void Display_Refresh(AppConfig_TypeDef *App_Config_Ptr)
 void HAL_LTDC_ReloadEventCallback(LTDC_HandleTypeDef *hltdc)
 {
   App_Config.lcd_sync=1;
-  
+
   /*Set LTDCreload type to vertical blanking*/
   HAL_LTDC_Reload(hltdc, LTDC_RELOAD_VERTICAL_BLANKING);
 }

@@ -101,11 +101,6 @@
 			<locationURI>PARENT-2-PROJECT_LOC/Network/Src/network_data.c</locationURI>
 		</link>
 		<link>
-			<name>Application/Network/network_data_params.c</name>
-			<type>1</type>
-			<locationURI>PARENT-2-PROJECT_LOC/Network/Src/network_data_params.c</locationURI>
-		</link>
-		<link>
 			<name>Drivers/STM32H7xx_HAL_Driver/stm32h7xx_hal.c</name>
 			<type>1</type>
 			<locationURI>PARENT-3-PROJECT_LOC/Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal.c</locationURI>
